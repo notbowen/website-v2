@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+set -eu
+
+if git diff --cached --name-only --diff-filter=ACMR | grep -qx 'src/content/resume.typ'; then
+  TYPST="${TYPST:-$(command -v typst || true)}"
+  if [ -z "$TYPST" ] && [ -x "$HOME/.local/bin/typst" ]; then
+    TYPST="$HOME/.local/bin/typst"
+  fi
+  if [ -z "$TYPST" ]; then
+    echo "error: typst not found in PATH or ~/.local/bin/typst; cannot compile public/resume.pdf" >&2
+    exit 1
+  fi
+
+  "$TYPST" compile src/content/resume.typ public/resume.pdf
+  git add public/resume.pdf
+fi

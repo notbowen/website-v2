@@ -4,7 +4,7 @@
   name: "Hu Bowen",
   title: "Hu Bowen - CV",
   footer: context { [#emph[Hu Bowen -- #str(here().page())\/#str(counter(page).final().first())]] },
-  top-note: [ #emph[Last updated in Aug 2026] ],
+  top-note: [ #emph[Last updated in Dec 2026] ],
   locale-catalog-language: "en",
   text-direction: ltr,
   page-size: "us-letter",
@@ -127,16 +127,75 @@ Self-driven computer science student with interests spanning artificial intellig
 
 #regular-entry(
   [
+    #strong[AETHER \@ RSAF Agile Innovation Digital], Software Developer -- Singapore, SG
+
+  ],
+  [
+    Apr 2026 – Jul 2026
+  ],
+  main-column-second-row: [
+    - Rewrote the motor imagery preprocessing pipeline for a brain-computer interface (BCI) to reduce environmental noise
+
+    - Built and iterated on BCI models for small datasets, including LDA, EEGNet and SingLEM
+
+    - Developed the frontend and backend of a data collection workflow based on n-back tasks
+
+    - Integrated webcam eye tracking to detect saccades, fixations and blinks, with a camera debug view
+  ],
+)
+
+#regular-entry(
+  [
     #strong[Defence Science \& Technology Agency], Cybersecurity Intern -- Singapore, SG
 
   ],
   [
-    Mar 2025 - Mar 2026
+    Mar 2025 – Mar 2026
   ],
   main-column-second-row: [
     - Maintained an internal Large Language Model (LLM) safety evaluation tool
 
     - Researched and benchmarked adversarial attacks on systems using modern Natural Language Processing (NLP) techniques
+  ],
+)
+
+== Events
+
+#regular-entry(
+  [
+    #strong[#link("https://sginfoleague.org")[Singapore Informatics League]], Backend Developer
+
+  ],
+  [
+    Mar 2026 – Present
+  ],
+  main-column-second-row: [
+    - Added a static IP proxy to the serverless backend to work around venue firewall restrictions
+
+    - Migrated the deployment and updating of serverless functions to Terraform
+
+    - Wrote a Discord forwarder that sent code snippets for cheating review during the competition
+
+    - Moved the review data from Discord to a code review page on the admin site, making it easier to flag cheaters
+
+    - Maintained the backend and developed additional features
+  ],
+)
+
+#regular-entry(
+  [
+    #strong[#link("https://icaic.sg")[International Collegiate Artificial Intelligence Contest 2026]], Deputy Chair (Technical)
+
+  ],
+  [
+    Dec 2026
+  ],
+  main-column-second-row: [
+    - Worked on the contest management platform to provide on-the-ground observability
+
+    - Created the resolver shown at the closing ceremony
+
+    - Assisted on-site volunteers in resolving competitors' technical problems
   ],
 )
 
@@ -166,7 +225,7 @@ Self-driven computer science student with interests spanning artificial intellig
 
   ],
   [
-    May 2022 - Jun 2022
+    May 2022 – Jun 2022
   ],
   main-column-second-row: [
     #summary[Bare metal operating system from scratch]

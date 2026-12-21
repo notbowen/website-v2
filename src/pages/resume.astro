@@ -7,7 +7,10 @@ import { resume, html } from '../lib/resume';
 <Base title="Résumé" here="resume">
   <main>
     <header class="top">
-      <h1 class="name">{resume.name}</h1>
+      <div class="top-row">
+        <h1 class="name">{resume.name}</h1>
+        <a class="pdf-link" href="/resume.pdf">PDF</a>
+      </div>
       <p class="connections">
         {
           resume.connections.map((c, i) => (
@@ -85,9 +88,28 @@ import { resume, html } from '../lib/resume';
   .top {
     margin: 0 0 40px;
   }
-  .name {
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
     margin: 0 0 10px;
+  }
+  .name {
+    margin: 0;
     font: 600 17px/1.4 var(--serif);
+  }
+  .pdf-link {
+    flex: none;
+    font: 400 12px/1 var(--mono);
+    color: var(--mut);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1px;
+  }
+  .pdf-link:hover,
+  .pdf-link:focus-visible {
+    color: var(--ink);
+    border-color: var(--ink);
   }
   .connections {
     display: flex;
