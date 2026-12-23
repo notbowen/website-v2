@@ -1,14 +1,27 @@
 :root {
-  --bg: #fafafa;
+  --bg: #f9f8f7;
   --ink: #000000;
-  --body: #262626;
-  --faint: #6b6b6b;
-  --mut: #4f4f4f;
-  --line: rgba(0, 0, 0, 0.16);
-  --link: #000000;
-  --sel: #e2e2e2;
-  --serif: Lora, Georgia, 'Times New Roman', serif;
-  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mut: #5c5c5c;
+  /* The one accent: current page, "updated" marker, hover, and link highlight. */
+  --accent: #d4291a;
+  --highlight: #d4291a17;
+  --highlight-strong: #d4291a2b;
+  --fill: #0000000d;
+  --underline: #0000006b;
+
+  /* Dotted lines. Drawn as gradients rather than `border: dotted` to control the
+     spacing; the soft edge keeps dots from dropping out when the page is zoomed. */
+  --dots: #00000061 0 0.8px, #00000000 1.8px 4px;
+  --rule: repeating-linear-gradient(to right, var(--dots)) 0 0 / 100% 1px no-repeat;
+
+  /* Layout: rail | label | text */
+  --rail: 148px;
+  --label: 112px;
+  --gutter: 20px;
+
+  --serif: var(--font-bownt-serif);
+  --sans: var(--font-bownt-sans);
+  --mono: var(--font-bownt-mono);
 }
 
 html,
@@ -24,68 +37,132 @@ html {
     scroll-behavior: smooth;
   }
 }
+/* Letter-spacing switches Bownt's ligatures off, so nothing here sets it. */
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--serif);
+  font: 400 15px/1.6 var(--serif);
   -webkit-font-smoothing: antialiased;
   text-wrap: pretty;
 }
+[hidden] {
+  display: none !important;
+}
 a {
-  color: var(--link);
+  color: inherit;
   text-decoration: none;
 }
 a:hover {
-  color: var(--ink);
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
 }
 ::selection {
-  background: var(--sel);
-  color: var(--ink);
-}
-input::placeholder {
-  color: var(--mut);
+  background: var(--accent);
+  color: #ffffff;
 }
 button {
   font-family: inherit;
 }
 
-.wrap {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 72px 24px 96px;
-  color: var(--ink);
+main {
+  min-width: 0;
+  padding: clamp(12px, 7vw - 14px, 56px) 0 72px;
 }
 
-/* Top nav */
-.nav {
+/* Page title, with the text below it */
+.title {
+  margin: 0;
+  font: 400 26px/1.2 var(--sans);
+}
+.head {
+  padding: 0 var(--gutter);
+}
+.head > .title + * {
+  margin-top: 12px;
+}
+.head p {
+  margin: 0 0 12px;
+}
+.head p:last-child {
+  margin-bottom: 0;
+}
+
+/* Title on the left, small print on the right */
+.bar {
   display: flex;
-  gap: 18px;
-  margin-bottom: 56px;
-  font: 400 13px/1 var(--mono);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
 }
-.nav a {
-  color: var(--link);
+
+/* A label in the left column with its content beside it */
+.row {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  padding: 0 var(--gutter);
 }
-.nav a:hover {
-  opacity: 0.6;
+.row > * {
+  min-width: 0;
 }
-.nav .here {
-  margin-left: auto;
+/* A new section: dotted line above */
+.rule {
+  margin-top: 24px;
+  padding-top: 18px;
+  background: var(--rule);
+}
+.label {
+  margin: 0;
+  font: 400 13px/24px var(--sans);
+  color: var(--mut);
+}
+.meta {
+  font: 400 12px/1.5 var(--mono);
   color: var(--mut);
 }
 
-/* Shared type */
-.mono-label {
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mut);
+/* Links inside running text */
+.link,
+.prose a {
+  margin: 0 -2px;
+  padding: 1px 2px;
+  border-radius: 2px;
+  background: var(--highlight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: underline 1px #555555;
+  text-underline-offset: 4px;
 }
-.p {
-  margin: 0 0 16px;
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--body);
+.link:hover,
+.prose a:hover {
+  background: var(--highlight-strong);
+  text-decoration-color: currentColor;
+}
+/* Links that stand alone: titles and captions */
+.quiet {
+  text-decoration: underline dotted 1px var(--underline);
+  text-underline-offset: 4px;
+}
+a.quiet:hover,
+a:hover .quiet {
+  text-decoration-color: currentColor;
+}
+.nav-link {
+  font: 400 15px/28px var(--sans);
+}
+
+@media (max-width: 700px) {
+  .row {
+    display: block;
+  }
+  .row > .label {
+    display: block;
+    margin-bottom: 4px;
+  }
 }
 
 /* Boxed drop cap on a post's opening letter; the post page sets --dropcap to
@@ -95,23 +172,24 @@ button {
   float: left;
   display: grid;
   place-items: center;
-  width: calc(3lh - 4px);
-  height: calc(3lh - 4px);
-  margin: 2px 14px 0 0;
+  width: calc(3lh - 9px);
+  height: calc(3lh - 9px);
+  margin: 3px 14px 0 0;
   background: var(--dropcap) center / contain no-repeat;
 }
 .dropcap > span {
-  padding: 0 3px 5px 0;
-  font: italic 500 2lh/1 var(--serif);
-  color: var(--mut);
+  padding-bottom: 2px;
+  font: 400 1.8lh/1 var(--serif);
   /* Knock the pattern out around the strokes so the letter stays legible. */
   text-shadow:
-    0 0 1px var(--bg),
-    0 0 2px var(--bg),
     0 0 3px var(--bg),
-    0 0 4px var(--bg),
-    0 0 6px var(--bg),
-    0 0 8px var(--bg);
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 3px var(--bg);
 }
 /* Keep a short opening paragraph from letting the next one wrap the box. */
 p:has(> .dropcap)::after {
@@ -120,125 +198,117 @@ p:has(> .dropcap)::after {
   clear: both;
 }
 
-/* Rendered Markdown inside a post */
+/* Tables, in Markdown and on the résumé */
+.table,
+.prose table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 400 13px/1.5 var(--sans);
+}
+.table :is(th, td),
+.prose :is(th, td) {
+  padding: 7px 8px 7px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+.table tbody :is(th, td),
+.prose tbody :is(th, td) {
+  background: var(--rule);
+}
+.table thead th,
+.prose thead th {
+  color: var(--mut);
+}
+.table tbody tr:hover,
+.prose tbody tr:hover {
+  background: #00000009;
+}
+
+/* Rendered Markdown */
+.prose > * {
+  margin: 14px 0 0;
+}
 .prose > :first-child {
   margin-top: 0;
 }
-.prose p {
-  margin: 20px 0 0;
-  font: 400 15px/1.75 var(--serif);
-  color: var(--body);
-}
 .prose h2,
-.prose h3 {
-  margin: 42px 0 0;
-  font: 600 13px/1 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink);
+.prose h3,
+.prose h4 {
+  margin-top: 32px;
+  font: 400 20px/1.3 var(--sans);
 }
 .prose h3 {
-  margin-top: 32px;
-  font-weight: 500;
+  margin-top: 26px;
+  font-size: 17px;
+}
+.prose h4 {
+  margin-top: 22px;
+  font-size: 15px;
   color: var(--mut);
 }
-.prose h2 + p,
-.prose h3 + p {
-  margin-top: 16px;
+.prose :is(h2, h3, h4) + * {
+  margin-top: 10px;
 }
 .prose blockquote {
-  margin: 30px 0 0;
-  padding: 0 0 0 20px;
+  margin-top: 20px;
+  padding-left: 18px;
   border-left: 2px solid var(--ink);
-  font: 400 16px/1.62 var(--serif);
   font-style: italic;
-  color: var(--ink);
 }
 .prose blockquote p {
   margin: 0;
-  font: inherit;
-  color: inherit;
 }
 .prose blockquote p + p {
   margin-top: 12px;
 }
 .prose pre {
-  margin: 26px 0 0;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  margin-top: 20px;
+  padding: 14px 16px;
   overflow-x: auto;
-  font: 400 12px/1.75 var(--mono);
-  color: var(--body);
-  background: transparent !important; /* override Shiki's inline theme background */
-}
-.prose pre code {
-  font: inherit;
-  background: none;
-  padding: 0;
+  font: 400 13px/1.6 var(--mono);
+  background: var(--fill) !important; /* override Shiki's inline theme background */
 }
 .prose code {
-  font: 400 0.88em/1 var(--mono);
   padding: 1px 4px;
-  border-radius: 3px;
-  background: var(--sel);
+  font: 400 0.9em/1 var(--mono);
+  background: var(--fill);
 }
-.prose ul,
-.prose ol {
-  margin: 20px 0 0;
-  padding-left: 20px;
+.prose pre code {
+  padding: 0;
+  font: inherit;
+  background: none;
+}
+.prose :is(ul, ol) {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  padding-left: 20px;
 }
-.prose li {
-  font: 400 14.5px/1.6 var(--serif);
-  color: var(--body);
+.prose li > :is(ul, ol) {
+  margin: 4px 0 0;
 }
 .prose li p {
   margin: 0;
 }
-.prose a {
-  color: var(--link);
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 2px;
-}
-.prose a:hover {
-  color: var(--ink);
-  text-decoration-color: currentColor;
-}
 .prose img {
+  display: block;
   max-width: 100%;
   height: auto;
-  display: block;
-  margin: 30px 0 0;
-  border-radius: 4px;
+  margin-top: 20px;
 }
 .prose hr {
-  margin: 40px 0 0;
+  height: 1px;
+  margin-top: 32px;
   border: 0;
-  border-top: 1px solid var(--line);
+  background: var(--rule);
 }
-.prose table {
-  margin: 26px 0 0;
-  width: 100%;
-  border-collapse: collapse;
-  font: 400 13px/1.6 var(--mono);
-  color: var(--body);
-}
-.prose th,
-.prose td {
-  text-align: left;
-  padding: 6px 10px 6px 0;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-.prose th {
-  font-weight: 500;
-  color: var(--mut);
+/* Closing "~ name" line, tagged by src/lib/sign-off-plugin.ts */
+.prose .sign-off {
+  font-size: 20px;
+  font-style: italic;
 }
 .prose strong {
   font-weight: 600;
-  color: var(--ink);
 }

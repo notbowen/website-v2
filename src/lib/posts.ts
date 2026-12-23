@@ -9,6 +9,8 @@ export type Post = CollectionEntry<'blog'> & {
   year: string;
   dateIso: string;
   dateFull: string;
+  /** Month and day, for lists already grouped by year. */
+  dateShort: string;
   readTime: string;
   lede: string | undefined;
   tagLine: string;
@@ -35,6 +37,7 @@ function decorate(entry: CollectionEntry<'blog'>): Post {
     year,
     dateIso,
     dateFull: `${month} ${day}, ${year}`,
+    dateShort: `${month} ${day}`,
     readTime: `${minutes} min read`,
     lede: entry.data.lede ?? entry.data.excerpt,
     tagLine: entry.data.tags.join('  ·  '),

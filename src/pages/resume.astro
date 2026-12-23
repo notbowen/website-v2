@@ -1,83 +1,97 @@
 ---
 // Rendered from src/content/resume.typ. Edit the Typst file; this page follows.
 import Base from '../layouts/Base.astro';
-import { resume, html } from '../lib/resume';
+import { resume, awards, html, type Grid } from '../lib/resume';
+
+const table = (grid: Grid) => {
+  const rows = awards(grid);
+  return rows
+    ? { head: ['Event', 'Year', 'Result'], rows: rows.map((r) => [html(r.event), r.year, html(r.result)]) }
+    : { head: null, rows: grid.rows.map((row) => row.map(html)) };
+};
 ---
 
 <Base title="Résumé" here="resume">
   <main>
-    <header class="top">
-      <div class="top-row">
-        <h1 class="name">{resume.name}</h1>
-        <a class="pdf-link" href="/resume.pdf">PDF</a>
+    <header class="head">
+      <div class="top">
+        <h1 class="title">{resume.name}</h1>
+        <a class="pdf" href="/resume.pdf">PDF</a>
       </div>
-      <p class="connections">
-        {
-          resume.connections.map((c, i) => (
-            <>
-              {i > 0 && <span class="dot">·</span>}
-              <span set:html={html(c)} />
-            </>
-          ))
-        }
-      </p>
-      {resume.topNote && <p class="note" set:html={html(resume.topNote)} />}
+      <div class="connections">
+        {resume.connections.map((c) => <span set:html={html(c)} />)}
+      </div>
+      {resume.topNote && <div class="meta" set:html={html(resume.topNote)} />}
     </header>
 
     {
       resume.sections.map((section) => (
-        <section class="section">
-          {section.title && <h2 class="mono-label">{section.title}</h2>}
-          {section.blocks.map((block) => {
-            if (block.type === 'paragraph') return <p class="p" set:html={html(block.children)} />;
-            if (block.type === 'list')
-              return (
-                <ul>
-                  {block.items.map((item) => (
-                    <li set:html={html(item)} />
-                  ))}
-                </ul>
-              );
-            if (block.type === 'grid')
-              return (
-                <div class="grid" style={`--cols: ${block.columns}`}>
-                  {block.rows.map((row) => (
-                    <div class="grid-row">
-                      {row.map((cell) => (
-                        <span class="cell" set:html={html(cell)} />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              );
-            return (
-              <article class="entry">
-                <div class="head">
-                  <span class="title">
-                    {block.degree.length > 0 && <span class="degree" set:html={html(block.degree)} />}
-                    <span set:html={html(block.title)} />
-                  </span>
-                  {block.date.length > 0 && <span class="dates" set:html={html(block.date)} />}
-                </div>
-                {(block.role.length > 0 || block.location.length > 0) && (
-                  <div class="sub">
-                    {block.role.length > 0 && <span class="role" set:html={html(block.role)} />}
-                    {block.location.length > 0 && <span class="location" set:html={html(block.location)} />}
-                  </div>
-                )}
-                {block.notes.map((n) => (
-                  <p class="summary" set:html={html(n)} />
-                ))}
-                {block.highlights.length > 0 && (
+        <section class="row rule">
+          <h2 class="label">{section.title}</h2>
+          <div class="blocks">
+            {section.blocks.map((block) => {
+              if (block.type === 'paragraph') return <p set:html={html(block.children)} />;
+              if (block.type === 'list')
+                return (
                   <ul>
-                    {block.highlights.map((h) => (
-                      <li set:html={html(h)} />
+                    {block.items.map((item) => (
+                      <li set:html={html(item)} />
                     ))}
                   </ul>
-                )}
-              </article>
-            );
-          })}
+                );
+              if (block.type === 'grid') {
+                const { head, rows } = table(block);
+                return (
+                  <table class="table">
+                    {head && (
+                      <thead>
+                        <tr>
+                          {head.map((h) => (
+                            <th scope="col">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                    )}
+                    <tbody>
+                      {rows.map((row) => (
+                        <tr>
+                          {row.map((cell) => (
+                            <td set:html={cell} />
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                );
+              }
+              return (
+                <article>
+                  <div class="bar">
+                    <h3 set:html={html(block.title)} />
+                    {block.date.length > 0 && <span class="meta" set:html={html(block.date)} />}
+                  </div>
+                  {(block.degree.length > 0 || block.role.length > 0 || block.location.length > 0) && (
+                    <div class="bar">
+                      <span class="role">
+                        <Fragment set:html={[block.degree, block.role].filter((part) => part.length > 0).map(html).join(' ')} />
+                      </span>
+                      {block.location.length > 0 && <span class="meta" set:html={html(block.location)} />}
+                    </div>
+                  )}
+                  {block.notes.map((n) => (
+                    <p class="role" set:html={html(n)} />
+                  ))}
+                  {block.highlights.length > 0 && (
+                    <ul>
+                      {block.highlights.map((h) => (
+                        <li set:html={html(h)} />
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         </section>
       ))
     }
@@ -86,178 +100,79 @@ import { resume, html } from '../lib/resume';
 
 <style>
   .top {
-    margin: 0 0 40px;
-  }
-  .top-row {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: baseline;
-    gap: 14px;
-    margin: 0 0 10px;
+    gap: 16px;
   }
-  .name {
-    margin: 0;
-    font: 600 17px/1.4 var(--serif);
-  }
-  .pdf-link {
+  .pdf {
+    display: inline-flex;
     flex: none;
-    font: 400 12px/1 var(--mono);
-    color: var(--mut);
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 1px;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--ink);
+    font: 400 14px/1 var(--sans);
   }
-  .pdf-link:hover,
-  .pdf-link:focus-visible {
-    color: var(--ink);
-    border-color: var(--ink);
+  .pdf:hover {
+    background: var(--ink);
+    color: var(--bg);
   }
   .connections {
     display: flex;
     flex-wrap: wrap;
-    column-gap: 8px;
-    margin: 0;
-    font: 400 13px/1.9 var(--mono);
-    color: var(--body);
-  }
-  .connections .dot {
-    color: var(--mut);
-  }
-  .note {
-    margin: 6px 0 0;
-    font: 400 12px/1.8 var(--mono);
-    color: var(--faint);
+    gap: 0 16px;
+    margin-top: 12px;
+    font: 400 13px/24px var(--mono);
   }
 
-  .section {
-    margin: 0 0 38px;
+  .blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
-  .section:last-child {
-    margin-bottom: 0;
+  .bar {
+    gap: 0 16px;
   }
-  h2 {
-    margin: 0 0 14px;
-  }
-  .p {
+  p,
+  h3 {
     margin: 0;
   }
-
-  .entry {
-    margin: 0 0 24px;
+  h3 {
+    font: 500 15px/24px var(--sans);
   }
-  .entry:last-child {
-    margin-bottom: 0;
+  h3 :global(strong) {
+    font-weight: inherit;
   }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 14px;
-    font-size: 15.5px;
-    line-height: 1.5;
+  h3 :global(a) {
+    text-decoration: underline dotted 1px var(--underline);
+    text-underline-offset: 4px;
   }
-  .head .title :global(strong) {
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .head .title :global(a) {
-    border-bottom: 1px solid var(--line);
-  }
-  .head .title :global(a:hover) {
-    border-color: var(--ink);
-  }
-  .degree {
-    margin-right: 8px;
-    font: 500 11px/1 var(--mono);
-    letter-spacing: 0.06em;
-    color: var(--mut);
-    vertical-align: 1px;
-  }
-  .degree :global(strong) {
-    font-weight: 500;
-  }
-  .dates {
-    flex: none;
-    font: 400 12px/1.9 var(--mono);
-    color: var(--mut);
-    white-space: nowrap;
-  }
-  .sub {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 14px;
-    margin-top: 1px;
+  h3 :global(a:hover) {
+    text-decoration-color: currentColor;
   }
   .role {
-    font-size: 14.5px;
-    line-height: 1.5;
     font-style: italic;
     color: var(--mut);
   }
-  .location {
-    flex: none;
-    margin-left: auto;
-    font: 400 12px/1.9 var(--mono);
-    color: var(--faint);
-    white-space: nowrap;
-  }
-  .summary {
-    margin: 2px 0 6px;
-    font-size: 14.5px;
-    line-height: 1.5;
-    font-style: italic;
-    color: var(--mut);
+  .role :global(strong) {
+    font-weight: inherit;
   }
   ul {
-    margin: 6px 0 0;
-    padding-left: 18px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 3px;
+    margin: 5px 0 0;
+    padding-left: 16px;
   }
-  li {
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: var(--body);
+  /* Keep "1st" from opening up the line it sits on. */
+  main :global(sup) {
+    line-height: 0;
   }
-
-  .grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  th:first-child {
+    width: 54%;
   }
-  .grid-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    font-size: 14.5px;
-    line-height: 1.5;
-    color: var(--body);
-  }
-  .grid-row .cell:last-child:not(:first-child) {
-    flex: none;
-    text-align: right;
-    font: 400 12px/1.9 var(--mono);
-    color: var(--mut);
-  }
-  .grid-row :global(strong) {
-    font-weight: 400;
-    color: var(--mut);
-  }
-
-  @media (max-width: 480px) {
-    .head,
-    .sub,
-    .grid-row {
-      flex-direction: column;
-      gap: 0;
-    }
-    .location {
-      margin-left: 0;
-    }
-    .grid-row .cell:last-child:not(:first-child) {
-      text-align: left;
-    }
+  thead th {
+    padding-top: 2px;
   }
 </style>

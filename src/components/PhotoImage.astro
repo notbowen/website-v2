@@ -16,11 +16,11 @@ const { src, alt, thumbnail = false } = Astro.props;
   <Image
     src={src}
     alt={alt}
-    width={Math.min(src.width, thumbnail ? 320 : 1280)}
-    widths={thumbnail ? [240, 320, 480, 640] : [640, 960, 1280, 1920]}
+    width={Math.min(src.width, thumbnail ? 528 : 1424)}
+    widths={thumbnail ? [264, 360, 528, 720, 1056] : [720, 1080, 1424, 2136]}
     sizes={thumbnail
-      ? '(max-width: 393px) calc(100vw - 50px), (max-width: 571px) calc((100vw - 62px) / 2), (max-width: 688px) calc((100vw - 74px) / 3), 205px'
-      : '(max-width: 688px) calc(100vw - 50px), 638px'}
+      ? '(max-width: 451px) calc(100vw - 40px), (max-width: 663px) calc((100vw - 52px) / 2), (max-width: 700px) calc((100vw - 64px) / 3), (max-width: 731px) calc(100vw - 320px), (max-width: 860px) calc((100vw - 332px) / 2), 264px'
+      : '(max-width: 700px) 100vw, (max-width: 860px) calc(100vw - 148px), 712px'}
     format="webp"
     quality={thumbnail ? 65 : 85}
     loading={thumbnail ? 'lazy' : 'eager'}

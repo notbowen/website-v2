@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../site';
 
@@ -10,7 +11,12 @@ interface Props {
 
 const { title, description = site.description, here } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
-const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === 'photos' ? here : '';
+const pages = [
+  { id: 'about', href: '/', label: 'about' },
+  { id: 'blog', href: '/blog', label: 'blog' },
+  { id: 'photos', href: '/photos', label: 'photos' },
+  { id: 'resume', href: '/resume', label: 'résumé' },
+];
 ---
 
 <!doctype html>
@@ -23,12 +29,9 @@ const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === '
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <Font cssVariable="--font-bownt-serif" preload={[{ weight: 400, style: 'normal' }]} />
+    <Font cssVariable="--font-bownt-sans" preload={[{ weight: 400, style: 'normal' }]} />
+    <Font cssVariable="--font-bownt-mono" preload />
     <slot name="head" />
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-5R96NB6L7Q"></script>
     <script is:inline>
@@ -39,37 +42,41 @@ const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === '
     </script>
   </head>
   <body>
-    <div class="wrap">
-      <header class="layout-header" id="top">
-        <nav class="nav" aria-label="Site">
-          <a href="/">about</a>
-          <a href="/blog">blog</a>
-          <a href="/photos">photos</a>
-          <a href="/resume">résumé</a>
-          <span class="here">{hereLabel}</span>
-        </nav>
-        <!-- Original pfp.svg artwork, inlined so its eyes can be animated. -->
+    <div class="page" id="top">
+      <span class="guide" aria-hidden="true"></span>
+      <span class="guide guide-main" aria-hidden="true"></span>
+      <span class="guide guide-end" aria-hidden="true"></span>
+      <header class="rail">
+        <!-- pfp.svg artwork, inlined so its eyes can be animated. Cropped to the
+             face, with heavier lines and larger eyes so it reads at 44px. -->
         <cursor-face class="pfp">
           <button class="pfp-button" type="button" aria-label="Make the face blink">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 460"
-              width="460" height="460" aria-hidden="true" focusable="false">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="34 56 379 352"
+              width="44" height="44" aria-hidden="true" focusable="false">
               <ellipse cx="223.482" cy="231.762" rx="179.879" ry="165.362"
-                fill="none" stroke="#000000" stroke-width="9.613" />
+                fill="none" stroke="currentColor" stroke-width="13" />
               <g data-eye data-cx="267" data-cy="164">
-                <g class="pfp-blink">
-                  <path fill="#000000" fill-rule="evenodd" d="M 268.538,173.444 C 271.083,173.059 273.376,171.691 274.876,169.634 C 276.534,167.359 277.222,164.242 276.497,161.545 C 275.196,156.705 269.346,153.214 264.555,154.424 C 259.742,155.638 255.998,161.598 257.363,166.444 C 257.682,167.578 258.281,168.651 259.002,169.604 C 259.716,170.548 260.55,171.374 261.533,172.009 C 263.532,173.301 266.146,173.807 268.538,173.444 Z"/>
-                </g>
+                <g transform="translate(267.3 163.5) scale(1.6) translate(-267.3 -163.5)"><g class="pfp-blink">
+                  <path fill="currentColor" fill-rule="evenodd" d="M 268.538,173.444 C 271.083,173.059 273.376,171.691 274.876,169.634 C 276.534,167.359 277.222,164.242 276.497,161.545 C 275.196,156.705 269.346,153.214 264.555,154.424 C 259.742,155.638 255.998,161.598 257.363,166.444 C 257.682,167.578 258.281,168.651 259.002,169.604 C 259.716,170.548 260.55,171.374 261.533,172.009 C 263.532,173.301 266.146,173.807 268.538,173.444 Z"/>
+                </g></g>
               </g>
               <g data-eye data-cx="166.5" data-cy="190.5">
-                <g class="pfp-blink">
-                  <path fill="#000000" fill-rule="evenodd" d="M 168.814,200.501 C 170.754,199.712 172.145,197.628 173.052,195.56 C 174.199,192.944 174.572,190.352 174.038,187.682 C 173.807,186.527 173.407,185.358 172.907,184.207 C 172.461,183.182 171.937,182.171 171.207,181.407 C 169.296,179.407 165.976,179.097 163.586,180.154 C 159.239,182.076 157.97,188.523 159.019,193.644 C 159.498,195.98 160.459,198.04 162.272,199.379 C 164.088,200.72 166.759,201.338 168.814,200.501 Z"/>
-                </g>
+                <g transform="translate(166.5 190.5) scale(1.6) translate(-166.5 -190.5)"><g class="pfp-blink">
+                  <path fill="currentColor" fill-rule="evenodd" d="M 168.814,200.501 C 170.754,199.712 172.145,197.628 173.052,195.56 C 174.199,192.944 174.572,190.352 174.038,187.682 C 173.807,186.527 173.407,185.358 172.907,184.207 C 172.461,183.182 171.937,182.171 171.207,181.407 C 169.296,179.407 165.976,179.097 163.586,180.154 C 159.239,182.076 157.97,188.523 159.019,193.644 C 159.498,195.98 160.459,198.04 162.272,199.379 C 164.088,200.72 166.759,201.338 168.814,200.501 Z"/>
+                </g></g>
               </g>
               <line x1="186.827" y1="255.919" x2="267.958" y2="242.207"
-                stroke="#000000" stroke-width="9.916" stroke-linecap="round" />
+                stroke="currentColor" stroke-width="13" stroke-linecap="round" />
             </svg>
           </button>
         </cursor-face>
+        <nav aria-label="Site">
+          {
+            pages.map((page) => (
+              <a href={page.href} aria-current={page.id === here ? 'page' : undefined}>{page.label}</a>
+            ))
+          }
+        </nav>
       </header>
       <slot />
     </div>
@@ -129,37 +136,119 @@ const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === '
 </html>
 
 <style>
-  /* A small face aligned with the navigation, inside the existing wrapper. */
-  .layout-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: clamp(0.75rem, 3vw, 2rem);
-    margin-bottom: 2rem;
-    /* Keep the wrapper's top padding in view when "back to top" jumps here. */
-    scroll-margin-top: 72px;
+  /* Two columns: a sticky rail with the face and navigation, then the page.
+     Dotted guides mark the column edges. */
+  .page {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    max-width: 860px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
   }
-  
-  .layout-header .nav {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    min-width: 0;
-    margin: 0;
-    column-gap: clamp(0.65rem, 2.5vw, 1.5rem);
-    row-gap: 0.65rem;
+  .page:focus {
+    outline: none;
   }
-  
+
+  .guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: repeating-linear-gradient(var(--dots));
+  }
+  .guide-main {
+    left: var(--rail);
+  }
+  .guide-end {
+    right: 0;
+    left: auto;
+  }
+  /* Tick at the top of each guide. */
+  .guide::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: -1px;
+    width: 2px;
+    height: 8px;
+    background: #00000066;
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding: 52px 12px 0 var(--gutter);
+    font: 400 15px/1.3 var(--sans);
+  }
+  .rail nav {
+    display: flex;
+    flex-direction: column;
+    margin-top: 18px;
+  }
+  .rail nav a {
+    position: relative;
+    line-height: 28px;
+  }
+  .rail nav a:hover,
+  .rail nav a[aria-current] {
+    color: var(--accent);
+  }
+  /* Bar on the guide line beside the current page. */
+  .rail nav a[aria-current]::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: calc(-1 * var(--gutter));
+    width: 2px;
+    height: 12px;
+    background: var(--accent);
+  }
+
+  @media (max-width: 700px) {
+    .page {
+      display: block;
+    }
+    .guide {
+      display: none;
+    }
+    .rail {
+      position: static;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px var(--gutter) 20px;
+    }
+    .rail nav {
+      flex-direction: row;
+      gap: 18px;
+      margin: 0;
+    }
+    .rail nav a {
+      line-height: 44px;
+    }
+    .rail nav a[aria-current]::before {
+      top: 36px;
+      right: 0;
+      left: 0;
+      width: auto;
+      height: 2px;
+    }
+  }
+
   .pfp {
-    --pfp-size: 44px;
     display: block;
-    flex: 0 0 44px;
+    flex: none;
     width: 44px;
     height: 44px;
     line-height: 0;
   }
-  
+
   .pfp-button {
     display: grid;
     place-items: center;
@@ -177,21 +266,10 @@ const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === '
     touch-action: manipulation;
   }
   
-  .pfp-button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
-  }
-  
   .pfp svg {
     display: block;
-    width: var(--pfp-size);
-    height: var(--pfp-size);
-    border-radius: 50%;
-  }
-
-  @media (max-width: 480px) {
-    /* Smaller artwork, with the same 44px tap target. */
-    .pfp { --pfp-size: 36px; }
+    width: 44px;
+    height: 44px;
   }
   
   /* Blink the inner group; cursor movement transforms the outer group. */
@@ -210,7 +288,7 @@ const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === '
     .pfp-blink { animation: none; }
   }
 
-  /* Back to top: same mono voice as the nav, tucked into the corner. */
+  /* Back to top, tucked into the corner. */
   .to-top {
     position: fixed;
     right: max(24px, env(safe-area-inset-right));
@@ -219,10 +297,9 @@ const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === '
     display: flex;
     align-items: center;
     padding: 9px 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    border: 1px solid var(--ink);
     background: var(--bg);
-    color: var(--mut);
+    color: var(--ink);
     font: 400 12px/1 var(--mono);
     /* Hidden until scrolled; untabbable meanwhile. */
     opacity: 0;
@@ -238,13 +315,8 @@ const hereLabel = here === 'resume' ? 'résumé' : here === 'blog' || here === '
   }
 
   .to-top:hover {
-    color: var(--ink);
-    border-color: var(--ink);
-  }
-
-  .to-top:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
+    background: var(--ink);
+    color: var(--bg);
   }
 
   @media (prefers-reduced-motion: reduce) {

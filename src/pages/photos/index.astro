@@ -14,17 +14,21 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   description="Photographs from trips, detours, and whatever else happened to be worth pointing a camera at."
 >
   <main>
-    <p class="count">{plural(photos.length, 'photograph')} · {plural(places.length, 'place')}</p>
-    <p class="p intro">
-      Welcome to my collection of photos. Larp larp larp sahur.
-    </p>
+    <header class="head">
+      <h1 class="title">Photos</h1>
+      <p>Welcome to my collection of photos. Larp larp larp sahur.</p>
+      <div class="meta">{plural(photos.length, 'photograph')} · {plural(places.length, 'place')}</div>
+    </header>
 
     {
       places.map((place) => (
-        <section class="place">
-          <div class="head">
-            <h2>{place.name}</h2>
-            <span class="meta">{place.meta}</span>
+        <section class="row rule place">
+          <div class="where">
+            <h2>{place.city}</h2>
+            <div class="meta">
+              {place.country && <div>{place.country}</div>}
+              {place.years && <div>{place.years}</div>}
+            </div>
           </div>
           <div class="grid">
             {place.photos.map((p) => (
@@ -37,10 +41,8 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
                   />
                 </a>
                 <figcaption>
-                  <a class="cap" href={p.href}>
-                    {p.data.caption} →
-                  </a>
-                  <span class="time">{p.time || p.dateFull}</span>
+                  <a class="quiet cap" href={p.href}>{p.data.caption}</a>
+                  <div class="meta">{place.years.includes('–') ? p.stamp : p.stampShort}</div>
                 </figcaption>
               </figure>
             ))}
@@ -52,81 +54,60 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 </Base>
 
 <style>
-  .count {
-    margin: 0 0 8px;
-    font: 400 13px/1.7 var(--mono);
-    color: var(--mut);
-  }
-  .intro {
-    margin-bottom: 44px;
+  .head p {
+    margin-bottom: 6px;
   }
   .place {
-    margin: 0 0 52px;
-  }
-  .place:last-child {
-    margin-bottom: 0;
-  }
-  .head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line);
+    padding-top: 20px;
   }
   h2 {
     margin: 0;
-    font: 600 16px/1.4 var(--serif);
-    color: var(--ink);
-  }
-  .meta {
-    flex: none;
-    font: 400 11.5px/1.6 var(--mono);
-    color: var(--faint);
+    font: 400 15px/1.35 var(--sans);
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 10px;
-    margin-top: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    gap: 16px 12px;
   }
   figure {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
     margin: 0;
     min-width: 0;
   }
   .frame {
     display: block;
     position: relative;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    overflow: hidden;
     aspect-ratio: 3 / 2;
-    background: var(--sel);
+    background: var(--fill);
   }
-  .frame:hover {
-    border-color: var(--ink);
+  /* Corner marks on hover */
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    --mark: linear-gradient(var(--accent), var(--accent));
+    background:
+      var(--mark) 0 0,
+      var(--mark) 100% 0,
+      var(--mark) 0 100%,
+      var(--mark) 100% 100%;
+    background-size: 4px 12px;
+    background-repeat: no-repeat;
+    opacity: 0;
+  }
+  .frame:is(:hover, :focus-visible)::after {
+    opacity: 1;
+  }
+  figcaption {
+    padding-top: 8px;
   }
   .cap {
-    display: block;
-    font: 400 12px/1.5 var(--mono);
-    color: var(--body);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: inline-block;
+    margin-bottom: 4px;
+    font: 400 14px/1.4 var(--sans);
   }
-  .cap:hover {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 2px;
-  }
-  .time {
-    display: block;
-    margin-top: 2px;
-    font: 400 11px/1.5 var(--mono);
-    color: var(--faint);
+  @media (max-width: 700px) {
+    .where {
+      margin-bottom: 12px;
+    }
   }
 </style>

@@ -28,23 +28,21 @@ const ledeInitial = dropCap !== 'none' && post.lede ? splitInitial(post.lede) : 
 ---
 
 <Base title={post.data.title} description={post.data.excerpt} here="blog">
-  <main class="post-page">
-    <a class="back" href="/blog">← all posts</a>
-
+  <main>
     <article style={dropCap !== 'none' ? `--dropcap: url(${dropCapUrl(dropCap)})` : undefined}>
-      <div class="meta">
-        <time datetime={post.dateIso}>{post.dateFull}</time> · {post.readTime}
-      </div>
-      <h1>{post.data.title}</h1>
-      <div class:list={['tags', { none: post.data.tags.length === 0 }]}>
+      <header class="bar">
+        <h1>{post.data.title}</h1>
+        <div class="meta"><time datetime={post.dateIso}>{post.dateFull}</time> · {post.readTime}</div>
         {
-          post.data.tags.map((t) => (
-            <a class="tag" href={`/blog?tag=${encodeURIComponent(t)}`}>
-              {t}
-            </a>
-          ))
+          post.data.tags.length > 0 && (
+            <div class="tags meta">
+              {post.data.tags.map((t) => (
+                <a href={`/blog?tag=${encodeURIComponent(t)}`}>#{t}</a>
+              ))}
+            </div>
+          )
         }
-      </div>
+      </header>
 
       {
         post.lede && (
@@ -68,101 +66,70 @@ const ledeInitial = dropCap !== 'none' && post.lede ? splitInitial(post.lede) : 
 
     {
       (prev || next) && (
-        <nav class="pager" aria-label="Adjacent posts">
-          {prev ? (
-            <a class="prev" href={prev.href}>
-              ← <span>{prev.data.title}</span>
+        <nav class="rule pager" aria-label="Adjacent posts">
+          {prev && (
+            <a class="row nav-link" href={prev.href}>
+              <span class="label">Newer</span>
+              <span><span class="quiet">{prev.data.title}</span></span>
             </a>
-          ) : (
-            <span />
           )}
           {next && (
-            <a class="next" href={next.href}>
-              <span>{next.data.title}</span> →
+            <a class="row nav-link" href={next.href}>
+              <span class="label">Older</span>
+              <span><span class="quiet">{next.data.title}</span></span>
             </a>
           )}
         </nav>
       )
     }
+    <div class="rule back">
+      <a class="nav-link" href="/blog">← All posts</a>
+    </div>
   </main>
 </Base>
 
 <style>
-  .post-page {
-    max-width: 604px;
-  }
-  .back {
-    display: inline-block;
-    margin: 0 0 40px;
-    font: 400 12px/1 var(--mono);
-    color: var(--mut);
-  }
-  .back:hover {
-    color: var(--ink);
-  }
-  .meta {
-    font: 400 12px/1.6 var(--mono);
-    color: var(--faint);
+  article {
+    padding: 0 var(--gutter);
+    font-size: 16px;
   }
   h1 {
-    margin: 10px 0 0;
-    font: 600 30px/1.22 var(--serif);
-    letter-spacing: -0.012em;
-    color: var(--ink);
+    margin: 0;
+    font: 400 32px/1.15 var(--serif);
   }
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 18px 0 0;
-    padding-bottom: 30px;
-    border-bottom: 1px solid var(--line);
+    gap: 0 12px;
+    width: 100%;
   }
-  .tags.none {
-    margin-top: 0;
-    padding-bottom: 24px;
-  }
-  .tag {
-    padding: 3px 8px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    font: 400 11px/1.4 var(--mono);
-    color: var(--mut);
-  }
-  .tag:hover {
-    color: var(--ink);
-    border-color: var(--ink);
+  .lede,
+  .prose {
+    margin: 20px 0 0;
   }
   .lede {
-    margin: 30px 0 0;
-    font: 400 17px/1.65 var(--serif);
-    color: var(--ink);
+    font-size: 18px;
   }
-  .prose {
-    margin-top: 22px;
+  .rule {
+    margin-top: 32px;
+    padding-top: 16px;
   }
-
-  .pager {
-    margin: 56px 0 0;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-    font: 400 12.5px/1.6 var(--mono);
+  .pager .label {
+    line-height: 28px;
   }
-  .pager a {
-    flex: 1;
-    color: var(--mut);
+  @media (max-width: 700px) {
+    .pager .label {
+      margin-bottom: 0;
+      line-height: 24px;
+    }
+    .pager .row + .row {
+      margin-top: 10px;
+    }
   }
-  .pager a span {
-    color: var(--ink);
+  .pager + .back {
+    margin-top: 16px;
   }
-  .pager a:hover,
-  .pager a:hover span {
-    color: var(--ink);
-  }
-  .pager .next {
-    text-align: right;
+  .back {
+    padding-inline: var(--gutter);
   }
 </style>
