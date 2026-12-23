@@ -20,6 +20,8 @@ export type Photo = PhotoEntry & {
   dateFull: string;
   time: string;
   stamp: string;
+  /** `stamp` without the year, for places visited within a single year. */
+  stampShort: string;
   alt: string;
   rows: { k: string; v: string }[];
   /** Camera wall-clock time, independent of the build machine's timezone. */
@@ -28,7 +30,11 @@ export type Photo = PhotoEntry & {
 
 export type Place = {
   name: string;
-  meta: string;
+  /** `name` split at its last comma, e.g. "Hakone" and "Japan". */
+  city: string;
+  country: string;
+  /** Years covered, e.g. "2024" or "2024–2026". Empty when nothing is dated. */
+  years: string;
   /** Oldest first, so a trip reads in order. Undated photos come last. */
   photos: Photo[];
 };
@@ -40,6 +46,7 @@ function decorate(entry: PhotoEntry): Photo {
   const time = clock ? `${h % 12 || 12}:${String(min).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}` : '';
   const dateFull = day ? `${MONTHS[m - 1]} ${d}, ${y}` : 'Date unknown';
   const stamp = time ? `${dateFull} · ${time}` : dateFull;
+  const stampShort = day ? [`${MONTHS[m - 1]} ${d}`, time].filter(Boolean).join(' · ') : dateFull;
   const place = entry.data.place || 'Unknown location';
 
   return {
@@ -50,6 +57,7 @@ function decorate(entry: PhotoEntry): Photo {
     dateFull,
     time,
     stamp,
+    stampShort,
     alt: [entry.data.caption, entry.data.place].filter(Boolean).join(', '),
     rows: [
       ...(day ? [{ k: 'Date', v: stamp }] : []),
@@ -105,8 +113,13 @@ export function groupByPlace(photos: Photo[]): Place[] {
     const years = shots.map((photo) => photo.year).filter(Boolean);
     const first = years[0];
     const last = years[years.length - 1];
-    const span = first === last ? first : `${first}–${last}`;
-    const count = `${shots.length} ${shots.length === 1 ? 'frame' : 'frames'}`;
-    return { name, meta: span ? `${count} · ${span}` : count, photos: shots };
+    const comma = name.lastIndexOf(', ');
+    return {
+      name,
+      city: comma === -1 ? name : name.slice(0, comma),
+      country: comma === -1 ? '' : name.slice(comma + 2),
+      years: first === last ? first ?? '' : `${first}–${last}`,
+      photos: shots,
+    };
   });
 }

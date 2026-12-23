@@ -37,6 +37,8 @@ Frontmatter fields:
 - `dropcap` is optional. It picks the boxed drop cap for the post's opening letter: `seigaiha`, `shippo`, `vine`, `sunburst`, `engraved`, `night-sky`, `illuminated`, `woodcut`, or `none`. Without it, the post uses the default in `src/lib/dropcaps.ts`. The drop cap goes on the lede when there is one, otherwise on the first paragraph of the body, and is skipped when that text opens with punctuation, a digit, or an emoji.
 - `draft: true` shows the post in `pnpm dev` but leaves it out of the production build.
 
+A closing line that starts with a tilde, such as `~ Bownt`, is styled as a signature.
+
 Reading time is computed from the word count. Posts are sorted newest first, and the previous/next links at the bottom of each post follow that order.
 
 ## Adding photos
@@ -67,5 +69,6 @@ Camera names are normalized in `src/lib/photo-metadata.ts`: Sony's `ILCE-6400` (
 - `src/pages/index.astro` is the about page copy.
 - `src/data/resume.ts` is the résumé content.
 - `src/styles/global.css` holds the site colors and Markdown typography.
+- `src/assets/fonts/` holds Bownt Serif, Sans and Mono with their license, and `astro.config.mjs` lists the styles the site loads. To use another weight, add its file and list it there. Avoid `letter-spacing` on Bownt text, because it turns the ligatures off.
 - `src/content.config.ts` defines the blog and optional photo frontmatter schemas.
 - `src/lib/dropcaps.ts` lists the drop cap designs and the default. Each design is an 80 × 80 SVG in `public/dropcaps/`; to add one, save its SVG there and add its name to the list.

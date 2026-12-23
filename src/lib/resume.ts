@@ -176,6 +176,23 @@ function grid(args: Args): Grid {
   return { type: 'grid', columns, rows };
 }
 
+export type Award = { event: Inline[]; year: string; result: Inline[] };
+
+/**
+ * Reads a two-column grid whose rows look like `[Event *(2026)*], [Result]` as
+ * event, year and result. Returns null for any other grid.
+ */
+export function awards(grid: Grid): Award[] | null {
+  const out: Award[] = [];
+  for (const [cell, result, ...extra] of grid.rows) {
+    const last = cell?.at(-1);
+    const year = last?.type === 'strong' ? /^\((.+)\)$/.exec(plainText([last]).trim()) : null;
+    if (!cell || !year || !result || extra.length) return null;
+    out.push({ event: cell.slice(0, -1), year: year[1], result });
+  }
+  return out.length ? out : null;
+}
+
 // ---- HTML rendering ---------------------------------------------------------
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };

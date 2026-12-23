@@ -17,8 +17,10 @@ Servicemen are required to take part in a physical fitness test called
 [IPPT](https://www.ns.gov.sg/web/profiles/nsman/ippt-and-ns-fit). Here are my
 stats thus far:
 
-- 08 Oct 2026: 26 pushups, 31 situps, 9:53 2.4km run
-- 21 Oct 2026: 34 pushups, 36 situps, 9:43 2.4km run
+| Date        | Pushups | Situps | 2.4km run |
+| :---------- | :------ | :----- | :-------- |
+| 08 Oct 2026 | 26      | 31     | 9:53      |
+| 21 Oct 2026 | 34      | 36     | 9:43      |
 
 ## Reading
 
