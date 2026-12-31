@@ -304,11 +304,6 @@ p:has(> .dropcap)::after {
   border: 0;
   background: var(--rule);
 }
-/* Closing "~ name" line, tagged by src/lib/sign-off-plugin.ts */
-.prose .sign-off {
-  font-size: 20px;
-  font-style: italic;
-}
 .prose strong {
   font-weight: 600;
 }

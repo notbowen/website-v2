@@ -4,7 +4,6 @@ import { defineConfig, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import { satteri } from '@astrojs/markdown-satteri';
 import { dropCapPlugin } from './src/lib/drop-cap-plugin.ts';
-import { signOffPlugin } from './src/lib/sign-off-plugin.ts';
 
 /**
  * Bownt, the site's own typeface. Only the styles the site uses are listed.
@@ -24,7 +23,7 @@ export default defineConfig({
   // Set this to the deployed URL once you have one (used for canonical links, sitemaps, RSS).
   // site: 'https://example.com',
   markdown: {
-    processor: satteri({ hastPlugins: [dropCapPlugin, signOffPlugin] }),
+    processor: satteri({ hastPlugins: [dropCapPlugin] }),
     shikiConfig: {
       theme: 'github-light',
     },

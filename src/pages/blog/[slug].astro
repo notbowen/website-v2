@@ -30,7 +30,7 @@ const ledeInitial = dropCap !== 'none' && post.lede ? splitInitial(post.lede) : 
 <Base title={post.data.title} description={post.data.excerpt} here="blog">
   <main>
     <article style={dropCap !== 'none' ? `--dropcap: url(${dropCapUrl(dropCap)})` : undefined}>
-      <header class="bar">
+      <header>
         <h1>{post.data.title}</h1>
         <div class="meta"><time datetime={post.dateIso}>{post.dateFull}</time> · {post.readTime}</div>
         {
@@ -91,24 +91,32 @@ const ledeInitial = dropCap !== 'none' && post.lede ? splitInitial(post.lede) : 
 <style>
   article {
     padding: 0 var(--gutter);
-    font-size: 16px;
+    font-size: 15px;
   }
   h1 {
     margin: 0;
-    font: 400 32px/1.15 var(--serif);
+    font: 400 24px/1.2 var(--serif);
+  }
+  header .meta {
+    margin-top: 4px;
   }
   .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0 12px;
-    width: 100%;
   }
   .lede,
   .prose {
     margin: 20px 0 0;
   }
   .lede {
+    font-size: 16px;
+  }
+  .prose :global(h2) {
     font-size: 18px;
+  }
+  .prose :global(h3) {
+    font-size: 16px;
   }
   .rule {
     margin-top: 32px;
