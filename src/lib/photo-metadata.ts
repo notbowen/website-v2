@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import exifr from 'exifr';
 import sharp from 'sharp';
 
@@ -98,7 +99,9 @@ export async function readPhotoMetadata(file: string) {
         Object.assign(tags, await exifr.parse(tiff, { reviveValues: false }));
       }
     } else {
-      tags = await exifr.parse(file, { xmp: true, iptc: true, reviveValues: false }) || {};
+      // Pass the contents, not the path: exifr's own file reader fails on Node 26
+      // and leaves the file open, which can crash the build.
+      tags = await exifr.parse(await readFile(file), { xmp: true, iptc: true, reviveValues: false }) || {};
     }
   } catch (error) {
     console.warn(`[photos] Could not read metadata for ${file}; using available fields.`, error);
